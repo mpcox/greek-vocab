@@ -20,7 +20,7 @@ button{font:inherit;color:inherit}
 #top .rung{letter-spacing:.02em}
 #syncdot{font-size:12px;color:var(--warn)}
 #wordbox{flex:0 0 auto;text-align:center;padding:2vh 0 1vh}
-#lemma{font-size:clamp(46px,15.5vw,92px);line-height:1.08;margin:0;word-break:break-word}
+#lemma{font-size:clamp(46px,15.5vw,92px);line-height:1.08;margin:0;white-space:nowrap}
 #forms{color:var(--mut);font-size:clamp(14px,3.8vw,18px);margin-top:4px;max-height:2.8em;overflow:hidden}
 #phrase{font-size:clamp(30px,8.6vw,52px);line-height:1.25}
 #phrase .t{color:var(--acc);text-decoration:underline;text-decoration-thickness:3px;text-underline-offset:5px}
@@ -228,11 +228,11 @@ table{width:100%;border-collapse:collapse;font-size:15px}td{padding:5px 4px;bord
   const firstGloss = (c) => c.g.toLowerCase().split(/[,;(]/)[0].trim();
   /* Meaning overlap: a wrong option must not also be a defensible answer. Two cards overlap when their
      glosses share a content word (after light stemming) or fall in the same hand-made synonym cluster. */
-  const STOP = new Set("to of the a an one ones one's be by in on with for and or from at up down out off over into as is who which that what these it him her his not some any".split(" "));
+  const STOP = new Set("to of the a an one ones one's be by in on with for and or from at up down out off over into as is who which what these it him her his some any".split(" "));
   const CLUSTERS = ["think suppose believe imagine deem consider opinion", "earth land ground country soil", "set put place establish stand appoint",
     "happen occur befall chance", "say speak tell declare", "go come walk", "see look behold", "carry bring bear", "take receive seize",
     "begin start", "fear dread terror", "force strength power might", "gift reward prize", "road way path journey", "friend dear beloved",
-    "great big large", "small little", "man male", "woman wife female", "body flesh"].map((x) => x.split(" "));
+    "great big large", "small little", "man male", "woman wife female", "body flesh", "live dwell inhabit reside occupy", "therefore accordingly so thus consequently", "indeed yet really truly surely actually", "this that these those", "before earlier formerly previously", "after later afterwards then next", "always ever constantly", "now presently already", "again further moreover besides", "enemy foe hostile hateful", "glory fame renown honour esteem", "work labour toil deed task", "altogether quite very entirely certainly completely", "kill slay destroy ruin"].map((x) => x.split(" "));
   const stem = (w) => (w.length > 4 ? w.replace(/(ing|ed|es|s)$/, "") : w);
   const toks = (text) => new Set(text.toLowerCase().replace(/\([^)]*\)/g, " ").split(/[^a-z']+/).filter((w) => w && !STOP.has(w)).map(stem));
   const clusterOf = (t) => { for (let i = 0; i < CLUSTERS.length; i++) if (CLUSTERS[i].some((w) => stem(w) === t)) return i; return -1; };
@@ -276,7 +276,8 @@ table{width:100%;border-collapse:collapse;font-size:15px}td{padding:5px 4px;bord
       if (c.grp === card.grp) s += 10;
       return s;
     };
-    const base = (c) => !np.has(c.id) && (c.np || []).indexOf(card.id) < 0 && firstGloss(c) !== target1;
+    const fnp = deck.flagNp;
+    const base = (c) => !np.has(c.id) && (c.np || []).indexOf(card.id) < 0 && firstGloss(c) !== target1 && !(fnp && fnp.has(card.id + "|" + c.id));
     // strictest meaning filter that still leaves enough candidates
     let tier = 2, usable = [];
     for (; tier >= 0; tier--) { usable = pool.filter((c) => base(c) && !overlaps(card, c, tier)); if (usable.length >= Math.max(n + 3, 6) || tier === 0) break; }
@@ -790,7 +791,9 @@ table{width:100%;border-collapse:collapse;font-size:15px}td{padding:5px 4px;bord
 38,
 3
 ],
-"np": [],
+"np": [
+250
+],
 "m": "ἤ...ἤ = either...or. After a comparative it means 'than'. Do not confuse it with εἰ ('if').",
 "ph": {
 "gr": "ὁ ἀνὴρ ἢ ἡ γυνὴ λέγει.",
@@ -960,7 +963,8 @@ table{width:100%;border-collapse:collapse;font-size:15px}td{padding:5px 4px;bord
 ],
 "np": [
 41,
-57
+57,
+452
 ],
 "m": "Originally 'gather', which survives in 'pick up, collect, count'. Shares a root with λόγος: logic, dialect, lexicon. The principal parts mix several roots, so learn them as a set.",
 "ph": {
@@ -986,7 +990,9 @@ table{width:100%;border-collapse:collapse;font-size:15px}td{padding:5px 4px;bord
 86,
 38
 ],
-"np": [],
+"np": [
+80
+],
 "m": "Several uses (as, since, so that, when); decide from the clause it introduces. It has no accent of its own.",
 "ph": {
 "gr": "ὁ ἀνὴρ ἔρχεται, ὡς ἡ γυνὴ λέγει.",
@@ -1037,7 +1043,9 @@ table{width:100%;border-collapse:collapse;font-size:15px}td{padding:5px 4px;bord
 9,
 29
 ],
-"np": [],
+"np": [
+22
+],
 "m": "Motion into takes εἰς + accusative; rest takes ἐν + dative.",
 "ph": {
 "gr": "ὁ ἀνὴρ εἰς τὴν πόλιν ἔρχεται.",
@@ -1129,14 +1137,16 @@ table{width:100%;border-collapse:collapse;font-size:15px}td{padding:5px 4px;bord
 "cls": "preposition",
 "sub": "preposition",
 "grp": "Direction",
-"g": "to, toward (+acc.)",
+"g": "to, toward (+acc.); near (+dat.)",
 "full": "from the side of, in the presence of (+gen.); near, at, in addition to (+dat.); to, towards, in relation to (+acc.)",
 "la": [
 18,
 19,
 46
 ],
-"np": [],
+"np": [
+18
+],
 "m": "+acc. 'toward'; +dat. 'near, at'; +gen. 'from the side of'. πρός- in prosody, proselyte.",
 "ph": {
 "gr": "ὁ ἀνὴρ πρὸς τὴν γυναῖκα λέγει.",
@@ -1612,7 +1622,8 @@ table{width:100%;border-collapse:collapse;font-size:15px}td{padding:5px 4px;bord
 ],
 "np": [
 15,
-57
+57,
+452
 ],
 "m": "A -μι verb. The present is enclitic except the 2nd singular φῄς. euphemism, prophet and blasphemy come from the same root.",
 "ph": {
@@ -1695,7 +1706,8 @@ table{width:100%;border-collapse:collapse;font-size:15px}td{padding:5px 4px;bord
 245,
 483,
 157,
-178
+178,
+352
 ],
 "m": "Postpositive: the second word in its clause. οὖν gives the result, γάρ the reason.",
 "ph": {
@@ -2057,7 +2069,9 @@ table{width:100%;border-collapse:collapse;font-size:15px}td{padding:5px 4px;bord
 96,
 73
 ],
-"np": [],
+"np": [
+308
+],
 "m": "Often 'brave' or 'useful'. Contrast καλός ('fine, beautiful') and its opposite κακός.",
 "ph": {
 "gr": "ἀγαθὸς ὁ ἀνήρ ἐστιν.",
@@ -2449,7 +2463,8 @@ table{width:100%;border-collapse:collapse;font-size:15px}td{padding:5px 4px;bord
 467
 ],
 "np": [
-410
+410,
+119
 ],
 "m": "The opposite of ἀγαθός. cacophony ('bad sound').",
 "ph": {
@@ -2627,7 +2642,9 @@ table{width:100%;border-collapse:collapse;font-size:15px}td{padding:5px 4px;bord
 16,
 86
 ],
-"np": [],
+"np": [
+16
+],
 "m": "ὡς + περ: an emphatic 'just as'.",
 "ph": {
 "gr": "ὁ ἀνὴρ ὥσπερ ὁ θεὸς λέγει.",
@@ -2652,7 +2669,9 @@ table{width:100%;border-collapse:collapse;font-size:15px}td{padding:5px 4px;bord
 28,
 164
 ],
-"np": [],
+"np": [
+370
+],
 "m": "A -μι verb with reduplication: δίδωμι, δίδως, δίδωσι(ν), δίδομεν, δίδοτε, διδόασι(ν). dose, antidote ('given against').",
 "ph": {
 "gr": "ὁ ἀνὴρ τῇ γυναικὶ τὸν λόγον δίδωσιν.",
@@ -2928,7 +2947,9 @@ table{width:100%;border-collapse:collapse;font-size:15px}td{padding:5px 4px;bord
 107,
 39
 ],
-"np": [],
+"np": [
+107
+],
 "m": "homeopathy, homeostasis. Compare ὁμός 'same': homogeneous.",
 "ph": {
 "gr": "ὁ ἀνὴρ ὅμοιος ἐστὶν τῷ θεῷ.",
@@ -3026,7 +3047,9 @@ table{width:100%;border-collapse:collapse;font-size:15px}td{padding:5px 4px;bord
 467,
 52
 ],
-"np": [],
+"np": [
+308
+],
 "m": "calligraphy ('beautiful writing'), kaleidoscope ('beautiful form view'). Often 'fine' in a moral sense as well as 'beautiful'.",
 "ph": {
 "gr": "ἡ πόλις καλή ἐστιν.",
@@ -3311,7 +3334,9 @@ table{width:100%;border-collapse:collapse;font-size:15px}td{padding:5px 4px;bord
 92,
 2
 ],
-"np": [],
+"np": [
+92
+],
 "m": "iso- in isosceles, isotope, isobar.",
 "ph": {
 "gr": "ὁ ἀνὴρ ἴσος ἐστὶν τῷ θεῷ.",
@@ -3608,7 +3633,11 @@ table{width:100%;border-collapse:collapse;font-size:15px}td{padding:5px 4px;bord
 "la": [
 73
 ],
-"np": [],
+"np": [
+489,
+410,
+73
+],
 "m": "Neuter τὸ αἴτιον 'the cause'; feminine ἡ αἰτία 'blame, cause, charge'. aetiology ('the study of causes').",
 "ph": {
 "gr": "ὁ ἀνὴρ αἴτιος ἐστίν.",
@@ -4516,7 +4545,9 @@ table{width:100%;border-collapse:collapse;font-size:15px}td{padding:5px 4px;bord
 45,
 162
 ],
-"np": [],
+"np": [
+343
+],
 "m": "energy (ἐνέργεια), ergonomics, allergy, georgic ('earth-work'). Contrast λόγος ('word') with ἔργον ('deed').",
 "ph": {
 "gr": "τὸ ἔργον καλόν ἐστιν.",
@@ -4700,7 +4731,8 @@ table{width:100%;border-collapse:collapse;font-size:15px}td{padding:5px 4px;bord
 133
 ],
 "np": [
-274
+274,
+343
 ],
 "m": "pragmatic, pragmatism. From πράσσω, 'do'.",
 "ph": {
@@ -5133,7 +5165,9 @@ table{width:100%;border-collapse:collapse;font-size:15px}td{padding:5px 4px;bord
 58,
 73
 ],
-"np": [],
+"np": [
+213
+],
 "m": "ἀ- (not) + λήθη ('forgetting, concealment'): 'unconcealed'. Compare Lethe.",
 "ph": {
 "gr": "ὁ λόγος ἀληθής ἐστιν.",
@@ -5331,7 +5365,9 @@ table{width:100%;border-collapse:collapse;font-size:15px}td{padding:5px 4px;bord
 323,
 497
 ],
-"np": [],
+"np": [
+323
+],
 "m": "polemic ('warlike' argument).",
 "ph": {
 "gr": "ὁ πόλεμος κακός ἐστιν.",
@@ -5374,7 +5410,7 @@ table{width:100%;border-collapse:collapse;font-size:15px}td{padding:5px 4px;bord
 "cls": "verb",
 "sub": "verb: contracted",
 "grp": "Life and Death",
-"g": "live",
+"g": "be alive, live",
 "full": "live",
 "la": [
 23,
@@ -5780,7 +5816,10 @@ table{width:100%;border-collapse:collapse;font-size:15px}td{padding:5px 4px;bord
 26,
 158
 ],
-"np": [],
+"np": [
+352,
+433
+],
 "m": "μέν + τοι. A contrasting particle: 'however', or 'certainly' in answers. Postpositive.",
 "ph": {
 "gr": "ὁ ἀνὴρ μέντοι λέγει.",
@@ -5979,7 +6018,8 @@ table{width:100%;border-collapse:collapse;font-size:15px}td{padding:5px 4px;bord
 179
 ],
 "np": [
-223
+223,
+179
 ],
 "m": "orthodox ('right opinion'), orthography ('right writing'), orthopedic. Often 'correct'.",
 "ph": {
@@ -6446,7 +6486,7 @@ table{width:100%;border-collapse:collapse;font-size:15px}td{padding:5px 4px;bord
 "cls": "verb",
 "sub": "verb: contracted",
 "grp": "Family and Friendship and the Home",
-"g": "dwell, inhabit",
+"g": "live in, dwell, inhabit",
 "full": "inhabit, occupy",
 "la": [
 189,
@@ -6917,7 +6957,9 @@ table{width:100%;border-collapse:collapse;font-size:15px}td{padding:5px 4px;bord
 8,
 38
 ],
-"np": [],
+"np": [
+8
+],
 "m": "It marks alternatives, in conditions or indirect questions: εἴτε λέγει εἴτε ὁρᾷ, 'whether he speaks or sees'.",
 "ph": {
 "gr": "εἴτε λέγει ὁ ἀνὴρ εἴτε ὁρᾷ.",
@@ -7008,7 +7050,7 @@ table{width:100%;border-collapse:collapse;font-size:15px}td{padding:5px 4px;bord
 "cls": "noun",
 "sub": "noun: 3rd declension consonant stem",
 "grp": "Ethics and Morals",
-"g": "favour, gratitude",
+"g": "favour, grace, gratitude",
 "full": "splendor, honor, glory; favor, goodwill, gratitude, thanks",
 "la": [
 356,
@@ -7344,7 +7386,7 @@ table{width:100%;border-collapse:collapse;font-size:15px}td{padding:5px 4px;bord
 "cls": "verb",
 "sub": "verb: contracted",
 "grp": "Ethics and Morals",
-"g": "think worthy; demand",
+"g": "think worthy; demand, claim",
 "full": "consider worthy; require, demand, ask, claim",
 "la": [
 239,
@@ -7809,7 +7851,9 @@ table{width:100%;border-collapse:collapse;font-size:15px}td{padding:5px 4px;bord
 117,
 45
 ],
-"np": [],
+"np": [
+374
+],
 "m": "noetic, paranoia ('beside the mind'). A contract noun: νοῦς, νοῦ, νῷ, νοῦν.",
 "ph": {
 "gr": "ὁ νοῦς καλός ἐστιν.",
@@ -7937,7 +7981,9 @@ table{width:100%;border-collapse:collapse;font-size:15px}td{padding:5px 4px;bord
 239,
 265
 ],
-"np": [],
+"np": [
+476
+],
 "m": "critic, criterion, crisis ('a decision'), hypocrite ('under-judge', an actor).",
 "ph": {
 "gr": "ὁ βασιλεὺς τὸν ἄνδρα κρίνει.",
@@ -8142,7 +8188,9 @@ table{width:100%;border-collapse:collapse;font-size:15px}td{padding:5px 4px;bord
 346,
 241
 ],
-"np": [],
+"np": [
+346
+],
 "m": "democracy ('people rule'), aristocracy, autocracy. κράτος means 'strength'. It takes the genitive: κρατεῖ τῆς πόλεως, 'he rules the city'.",
 "ph": {
 "gr": "ὁ βασιλεὺς τῆς πόλεως κρατεῖ.",
@@ -8219,7 +8267,9 @@ table{width:100%;border-collapse:collapse;font-size:15px}td{padding:5px 4px;bord
 147,
 138
 ],
-"np": [],
+"np": [
+481
+],
 "m": "sequel, sect ('followers') come from the Latin cousin sequor. Takes the dative: ἕπομαι τῷ ἀνδρί, 'I follow the man'.",
 "ph": {
 "gr": "ὁ παῖς τῷ πατρὶ ἕπεται.",
@@ -8405,7 +8455,10 @@ table{width:100%;border-collapse:collapse;font-size:15px}td{padding:5px 4px;bord
 331,
 96
 ],
-"np": [],
+"np": [
+58,
+96
+],
 "m": "The superlative of ἀγαθός. aristocracy ('rule of the best').",
 "ph": {
 "gr": "ὁ ἄριστος ἀνὴρ ἐν τῇ πόλει ἐστίν.",
@@ -8481,7 +8534,9 @@ table{width:100%;border-collapse:collapse;font-size:15px}td{padding:5px 4px;bord
 335,
 231
 ],
-"np": [],
+"np": [
+499
+],
 "m": "Tyche was the goddess of fortune. The word covers good or bad luck.",
 "ph": {
 "gr": "ἡ τύχη μεγάλη ἐστίν.",
@@ -8786,7 +8841,9 @@ table{width:100%;border-collapse:collapse;font-size:15px}td{padding:5px 4px;bord
 187,
 343
 ],
-"np": [],
+"np": [
+187
+],
 "m": "tautomachy ('battle of the same'), logomachy ('battle over words'), Amazonomachy.",
 "ph": {
 "gr": "ἡ μάχη μεγάλη ἐστίν.",
@@ -8993,7 +9050,8 @@ table{width:100%;border-collapse:collapse;font-size:15px}td{padding:5px 4px;bord
 "np": [
 306,
 425,
-471
+471,
+333
 ],
 "m": "The comparative of ἀγαθός. Opposite is ἥσσων. Related to κράτος ('strength').",
 "ph": {
@@ -9047,7 +9105,8 @@ table{width:100%;border-collapse:collapse;font-size:15px}td{padding:5px 4px;bord
 321
 ],
 "np": [
-306
+306,
+331
 ],
 "m": "From ἰσχύς ('strength'). isch- is the root of ischium, ischemia ('holding back blood').",
 "ph": {
@@ -9302,7 +9361,10 @@ table{width:100%;border-collapse:collapse;font-size:15px}td{padding:5px 4px;bord
 162,
 273
 ],
-"np": [],
+"np": [
+155,
+162
+],
 "m": "practice, practical, praxis. From πράσσω ('do').",
 "ph": {
 "gr": "ἡ πρᾶξις καλή ἐστιν.",
@@ -9320,7 +9382,7 @@ table{width:100%;border-collapse:collapse;font-size:15px}td{padding:5px 4px;bord
 "cls": "adjective",
 "sub": "adjective: 3rd declension -ης, -ες",
 "grp": "Showing and Finding",
-"g": "plain, distinct",
+"g": "clear, distinct, plain",
 "full": "clear, distinct, plain",
 "la": [
 312,
@@ -9380,7 +9442,9 @@ table{width:100%;border-collapse:collapse;font-size:15px}td{padding:5px 4px;bord
 241,
 123
 ],
-"np": [],
+"np": [
+298
+],
 "m": "Nike was the goddess of victory. The name 'Nicholas' means 'victory of the people'.",
 "ph": {
 "gr": "ὁ βασιλεὺς τὸν πόλεμον νικᾷ.",
@@ -9530,7 +9594,11 @@ table{width:100%;border-collapse:collapse;font-size:15px}td{padding:5px 4px;bord
 26,
 3
 ],
-"np": [],
+"np": [
+44,
+205,
+433
+],
 "m": "καί + τοι. It adds an objection: 'and yet'. In a participle phrase, 'although'.",
 "ph": {
 "gr": "καίτοι ὁ ἀνὴρ λέγει.",
@@ -9988,7 +10056,8 @@ table{width:100%;border-collapse:collapse;font-size:15px}td{padding:5px 4px;bord
 266
 ],
 "np": [
-284
+284,
+81
 ],
 "m": "παρά + δίδωμι, 'give alongside'. tradition and traitor come via Latin tradere, 'hand over'. Also 'betray, transmit'.",
 "ph": {
@@ -10089,7 +10158,9 @@ table{width:100%;border-collapse:collapse;font-size:15px}td{padding:5px 4px;bord
 355,
 273
 ],
-"np": [],
+"np": [
+285
+],
 "m": "epistemology ('study of knowledge'). From ἐπίσταμαι ('know how').",
 "ph": {
 "gr": "ἡ ἐπιστήμη καλή ἐστιν.",
@@ -10296,7 +10367,9 @@ table{width:100%;border-collapse:collapse;font-size:15px}td{padding:5px 4px;bord
 323,
 481
 ],
-"np": [],
+"np": [
+459
+],
 "m": "From μάχη ('battle'). Takes the dative: μάχεται τοῖς πολεμίοις, 'he fights the enemy'. logomachy.",
 "ph": {
 "gr": "ὁ στρατιώτης τοῖς πολεμίοις μάχεται.",
@@ -10532,7 +10605,9 @@ table{width:100%;border-collapse:collapse;font-size:15px}td{padding:5px 4px;bord
 246,
 74
 ],
-"np": [],
+"np": [
+497
+],
 "m": "From στρατός ('army'): strategy. A stratiotes is one who serves in the army.",
 "ph": {
 "gr": "ὁ στρατιώτης ἐν τῇ πόλει ἐστίν.",
@@ -10584,7 +10659,9 @@ table{width:100%;border-collapse:collapse;font-size:15px}td{padding:5px 4px;bord
 419,
 236
 ],
-"np": [],
+"np": [
+419
+],
 "m": "The Ionic form is κότερος. πότερον ... ἤ ... introduces a double question: 'whether ... or ...'.",
 "ph": {
 "gr": "πότερος ἀνὴρ ἐν τῇ πόλει ἐστίν;",
@@ -10854,7 +10931,7 @@ table{width:100%;border-collapse:collapse;font-size:15px}td{padding:5px 4px;bord
 "cls": "noun",
 "sub": "noun: 2nd declension",
 "grp": "Work and Leisure",
-"g": "toil, hardship",
+"g": "toil, labour, hardship",
 "full": "work, labor; stress, trouble, pain",
 "la": [
 155,
@@ -11017,7 +11094,8 @@ table{width:100%;border-collapse:collapse;font-size:15px}td{padding:5px 4px;bord
 398
 ],
 "np": [
-73
+73,
+119
 ],
 "m": "From πόνος ('toil'): 'toilsome' → 'wretched' → 'bad'. The opposite of ἀγαθός or χρηστός.",
 "ph": {
@@ -11244,7 +11322,9 @@ table{width:100%;border-collapse:collapse;font-size:15px}td{padding:5px 4px;bord
 393,
 69
 ],
-"np": [],
+"np": [
+393
+],
 "m": "The indirect and relative versions are ὁποῖος and οἷος. Qualitative: 'what kind?'.",
 "ph": {
 "gr": "ποῖος ἀνὴρ ἔρχεται;",
@@ -11604,7 +11684,10 @@ table{width:100%;border-collapse:collapse;font-size:15px}td{padding:5px 4px;bord
 352,
 26
 ],
-"np": [],
+"np": [
+205,
+352
+],
 "m": "From ὁμός ('same'): 'all the same'. Contrast ὁμῶς ('equally').",
 "ph": {
 "gr": "ὅμως ὁ ἀνὴρ μένει.",
@@ -12092,7 +12175,10 @@ table{width:100%;border-collapse:collapse;font-size:15px}td{padding:5px 4px;bord
 277,
 428
 ],
-"np": [],
+"np": [
+15,
+41
+],
 "m": "Imitative of babbling: 'la la'. In classical Attic a derogatory word for idle talk. laconic is separate.",
 "ph": {
 "gr": "ὁ παῖς ἐν τῇ πόλει λαλεῖ.",
@@ -12274,7 +12360,9 @@ table{width:100%;border-collapse:collapse;font-size:15px}td{padding:5px 4px;bord
 346,
 298
 ],
-"np": [],
+"np": [
+382
+],
 "m": "From πόλεμος ('war'): polemic, polemics. A verb often with the dative: πολεμεῖ τοῖς Ἀθηναίοις, 'he fights Athens'.",
 "ph": {
 "gr": "ὁ βασιλεὺς πολεμεῖ.",
@@ -12709,7 +12797,9 @@ table{width:100%;border-collapse:collapse;font-size:15px}td{padding:5px 4px;bord
 239,
 71
 ],
-"np": [],
+"np": [
+290
+],
 "m": "From βουλή ('council, plan'). Mostly middle for 'deliberate': βουλεύομαι.",
 "ph": {
 "gr": "ὁ βασιλεὺς βουλεύει.",
@@ -12841,7 +12931,9 @@ table{width:100%;border-collapse:collapse;font-size:15px}td{padding:5px 4px;bord
 301,
 256
 ],
-"np": [],
+"np": [
+301
+],
 "m": "The opposite of φεύγω ('flee'). Aorist ἐδίωξα. Also 'prosecute' in court.",
 "ph": {
 "gr": "ὁ ἀνὴρ τὸν παῖδα διώκει.",
@@ -13046,7 +13138,9 @@ table{width:100%;border-collapse:collapse;font-size:15px}td{padding:5px 4px;bord
 410,
 360
 ],
-"np": [],
+"np": [
+119
+],
 "m": "ἀ- (not) + δίκη ('justice'). The opposite of δίκαιος.",
 "ph": {
 "gr": "ὁ ἀνὴρ ἄδικός ἐστιν.",
@@ -13248,7 +13342,9 @@ table{width:100%;border-collapse:collapse;font-size:15px}td{padding:5px 4px;bord
 391,
 283
 ],
-"np": [],
+"np": [
+391
+],
 "m": "strategy, stratagem. Related to στρατός ('army, camp'). Compare Latin sternere ('spread').",
 "ph": {
 "gr": "ἡ στρατιὰ ἐν τῇ πόλει ἐστίν.",
@@ -13300,7 +13396,9 @@ table{width:100%;border-collapse:collapse;font-size:15px}td{padding:5px 4px;bord
 202,
 430
 ],
-"np": [],
+"np": [
+311
+],
 "m": "From συμφέρω ('bring together'): 'what befalls'. In prose often 'misfortune, disaster'.",
 "ph": {
 "gr": "ἡ συμφορὰ μεγάλη ἐστίν.",
@@ -13334,7 +13432,7 @@ table{width:100%;border-collapse:collapse;font-size:15px}td{padding:5px 4px;bord
 },
 "wik": "https://en.wiktionary.org/wiki/ἑκατόν#Ancient_Greek"
 }
-];window.GV_SEED=[{"id":"seed:3","t":1795305600000,"day":"2026-11-22","w":3,"rung":0,"out":"seed","box":2,"seen":1,"right":1,"dueIn":1,"fb":false},{"id":"seed:4","t":1795305600000,"day":"2026-11-22","w":4,"rung":0,"out":"seed","box":3,"seen":2,"right":2,"dueIn":6,"fb":false},{"id":"seed:6","t":1795305600000,"day":"2026-11-22","w":6,"rung":0,"out":"seed","box":2,"seen":1,"right":1,"dueIn":2,"fb":false},{"id":"seed:1","t":1795305600000,"day":"2026-11-22","w":1,"rung":0,"out":"seed","box":2,"seen":1,"right":1,"dueIn":5,"fb":false},{"id":"seed:20","t":1795305600000,"day":"2026-11-22","w":20,"rung":0,"out":"seed","box":2,"seen":1,"right":1,"dueIn":2,"fb":false},{"id":"seed:2","t":1795305600000,"day":"2026-11-22","w":2,"rung":0,"out":"seed","box":2,"seen":1,"right":1,"dueIn":3,"fb":false},{"id":"seed:7","t":1795305600000,"day":"2026-11-22","w":7,"rung":0,"out":"seed","box":2,"seen":3,"right":2,"dueIn":0,"fb":false},{"id":"seed:9","t":1795305600000,"day":"2026-11-22","w":9,"rung":0,"out":"seed","box":2,"seen":1,"right":1,"dueIn":3,"fb":false},{"id":"seed:23","t":1795305600000,"day":"2026-11-22","w":23,"rung":0,"out":"seed","box":2,"seen":1,"right":1,"dueIn":3,"fb":false},{"id":"seed:15","t":1795305600000,"day":"2026-11-22","w":15,"rung":0,"out":"seed","box":3,"seen":2,"right":2,"dueIn":5,"fb":false},{"id":"seed:19","t":1795305600000,"day":"2026-11-22","w":19,"rung":0,"out":"seed","box":2,"seen":1,"right":1,"dueIn":4,"fb":false},{"id":"seed:14","t":1795305600000,"day":"2026-11-22","w":14,"rung":0,"out":"seed","box":2,"seen":1,"right":1,"dueIn":0,"fb":false},{"id":"seed:18","t":1795305600000,"day":"2026-11-22","w":18,"rung":0,"out":"seed","box":2,"seen":1,"right":1,"dueIn":6,"fb":false},{"id":"seed:12","t":1795305600000,"day":"2026-11-22","w":12,"rung":0,"out":"seed","box":2,"seen":1,"right":1,"dueIn":4,"fb":false},{"id":"seed:32","t":1795305600000,"day":"2026-11-22","w":32,"rung":0,"out":"seed","box":2,"seen":1,"right":1,"dueIn":6,"fb":false},{"id":"seed:16","t":1795305600000,"day":"2026-11-22","w":16,"rung":0,"out":"seed","box":3,"seen":2,"right":2,"dueIn":3,"fb":false},{"id":"seed:27","t":1795305600000,"day":"2026-11-22","w":27,"rung":0,"out":"seed","box":2,"seen":1,"right":1,"dueIn":2,"fb":false},{"id":"seed:26","t":1795305600000,"day":"2026-11-22","w":26,"rung":0,"out":"seed","box":2,"seen":1,"right":1,"dueIn":4,"fb":false},{"id":"seed:43","t":1795305600000,"day":"2026-11-22","w":43,"rung":0,"out":"seed","box":2,"seen":1,"right":1,"dueIn":5,"fb":false},{"id":"seed:25","t":1795305600000,"day":"2026-11-22","w":25,"rung":0,"out":"seed","box":2,"seen":1,"right":1,"dueIn":6,"fb":false},{"id":"seed:40","t":1795305600000,"day":"2026-11-22","w":40,"rung":0,"out":"seed","box":2,"seen":1,"right":1,"dueIn":4,"fb":false},{"id":"seed:13","t":1795305600000,"day":"2026-11-22","w":13,"rung":0,"out":"seed","box":2,"seen":1,"right":1,"dueIn":2,"fb":false},{"id":"seed:37","t":1795305600000,"day":"2026-11-22","w":37,"rung":0,"out":"seed","box":2,"seen":1,"right":1,"dueIn":3,"fb":false},{"id":"seed:44","t":1795305600000,"day":"2026-11-22","w":44,"rung":0,"out":"seed","box":2,"seen":1,"right":1,"dueIn":3,"fb":false},{"id":"seed:34","t":1795305600000,"day":"2026-11-22","w":34,"rung":0,"out":"seed","box":1,"seen":3,"right":2,"dueIn":0,"fb":false},{"id":"seed:22","t":1795305600000,"day":"2026-11-22","w":22,"rung":0,"out":"seed","box":2,"seen":1,"right":1,"dueIn":5,"fb":false},{"id":"seed:49","t":1795305600000,"day":"2026-11-22","w":49,"rung":0,"out":"seed","box":2,"seen":1,"right":1,"dueIn":0,"fb":false},{"id":"seed:56","t":1795305600000,"day":"2026-11-22","w":56,"rung":0,"out":"seed","box":2,"seen":1,"right":1,"dueIn":0,"fb":false},{"id":"seed:29","t":1795305600000,"day":"2026-11-22","w":29,"rung":0,"out":"seed","box":2,"seen":1,"right":1,"dueIn":5,"fb":false},{"id":"seed:50","t":1795305600000,"day":"2026-11-22","w":50,"rung":0,"out":"seed","box":2,"seen":1,"right":1,"dueIn":5,"fb":false},{"id":"seed:28","t":1795305600000,"day":"2026-11-22","w":28,"rung":0,"out":"seed","box":2,"seen":1,"right":1,"dueIn":0,"fb":false},{"id":"seed:46","t":1795305600000,"day":"2026-11-22","w":46,"rung":0,"out":"seed","box":2,"seen":1,"right":1,"dueIn":6,"fb":false},{"id":"seed:52","t":1795305600000,"day":"2026-11-22","w":52,"rung":0,"out":"seed","box":2,"seen":1,"right":1,"dueIn":1,"fb":false},{"id":"seed:42","t":1795305600000,"day":"2026-11-22","w":42,"rung":0,"out":"seed","box":2,"seen":1,"right":1,"dueIn":0,"fb":false},{"id":"seed:62","t":1795305600000,"day":"2026-11-22","w":62,"rung":0,"out":"seed","box":2,"seen":1,"right":1,"dueIn":2,"fb":false},{"id":"seed:30","t":1795305600000,"day":"2026-11-22","w":30,"rung":0,"out":"seed","box":2,"seen":1,"right":1,"dueIn":3,"fb":false},{"id":"seed:70","t":1795305600000,"day":"2026-11-22","w":70,"rung":0,"out":"seed","box":3,"seen":2,"right":2,"dueIn":0,"fb":false},{"id":"seed:66","t":1795305600000,"day":"2026-11-22","w":66,"rung":0,"out":"seed","box":2,"seen":1,"right":1,"dueIn":1,"fb":false},{"id":"seed:74","t":1795305600000,"day":"2026-11-22","w":74,"rung":0,"out":"seed","box":2,"seen":1,"right":1,"dueIn":6,"fb":false},{"id":"seed:85","t":1795305600000,"day":"2026-11-22","w":85,"rung":0,"out":"seed","box":2,"seen":1,"right":1,"dueIn":5,"fb":false},{"id":"seed:130","t":1795305600000,"day":"2026-11-22","w":130,"rung":0,"out":"seed","box":2,"seen":1,"right":1,"dueIn":6,"fb":false},{"id":"seed:81","t":1795305600000,"day":"2026-11-22","w":81,"rung":0,"out":"seed","box":2,"seen":1,"right":1,"dueIn":6,"fb":false},{"id":"seed:100","t":1795305600000,"day":"2026-11-22","w":100,"rung":0,"out":"seed","box":3,"seen":2,"right":2,"dueIn":3,"fb":false},{"id":"seed:65","t":1795305600000,"day":"2026-11-22","w":65,"rung":0,"out":"seed","box":2,"seen":1,"right":1,"dueIn":3,"fb":false},{"id":"seed:139","t":1795305600000,"day":"2026-11-22","w":139,"rung":0,"out":"seed","box":2,"seen":1,"right":1,"dueIn":2,"fb":false},{"id":"seed:24","t":1795305600000,"day":"2026-11-22","w":24,"rung":0,"out":"seed","box":2,"seen":1,"right":1,"dueIn":1,"fb":false},{"id":"seed:21","t":1795305600000,"day":"2026-11-22","w":21,"rung":0,"out":"seed","box":2,"seen":1,"right":1,"dueIn":0,"fb":false},{"id":"seed:97","t":1795305600000,"day":"2026-11-22","w":97,"rung":0,"out":"seed","box":2,"seen":1,"right":1,"dueIn":2,"fb":false},{"id":"seed:5","t":1795305600000,"day":"2026-11-22","w":5,"rung":0,"out":"seed","box":2,"seen":1,"right":1,"dueIn":4,"fb":false},{"id":"seed:8","t":1795305600000,"day":"2026-11-22","w":8,"rung":0,"out":"seed","box":2,"seen":1,"right":1,"dueIn":5,"fb":false},{"id":"seed:126","t":1795305600000,"day":"2026-11-22","w":126,"rung":0,"out":"seed","box":1,"seen":2,"right":1,"dueIn":0,"fb":false},{"id":"seed:155","t":1795305600000,"day":"2026-11-22","w":155,"rung":0,"out":"seed","box":2,"seen":1,"right":1,"dueIn":5,"fb":false},{"id":"seed:124","t":1795305600000,"day":"2026-11-22","w":124,"rung":0,"out":"seed","box":2,"seen":1,"right":1,"dueIn":4,"fb":false},{"id":"seed:185","t":1795305600000,"day":"2026-11-22","w":185,"rung":0,"out":"seed","box":2,"seen":3,"right":2,"dueIn":1,"fb":false},{"id":"seed:75","t":1795305600000,"day":"2026-11-22","w":75,"rung":0,"out":"seed","box":2,"seen":1,"right":1,"dueIn":4,"fb":false},{"id":"seed:39","t":1795305600000,"day":"2026-11-22","w":39,"rung":0,"out":"seed","box":2,"seen":1,"right":1,"dueIn":6,"fb":false},{"id":"seed:120","t":1795305600000,"day":"2026-11-22","w":120,"rung":0,"out":"seed","box":2,"seen":1,"right":1,"dueIn":5,"fb":false},{"id":"seed:138","t":1795305600000,"day":"2026-11-22","w":138,"rung":0,"out":"seed","box":2,"seen":1,"right":1,"dueIn":4,"fb":false},{"id":"seed:147","t":1795305600000,"day":"2026-11-22","w":147,"rung":0,"out":"seed","box":2,"seen":1,"right":1,"dueIn":0,"fb":false},{"id":"seed:268","t":1795305600000,"day":"2026-11-22","w":268,"rung":0,"out":"seed","box":1,"seen":3,"right":2,"dueIn":0,"fb":false},{"id":"seed:300","t":1795305600000,"day":"2026-11-22","w":300,"rung":0,"out":"seed","box":2,"seen":1,"right":1,"dueIn":2,"fb":false},{"id":"seed:95","t":1795305600000,"day":"2026-11-22","w":95,"rung":0,"out":"seed","box":2,"seen":1,"right":1,"dueIn":6,"fb":false},{"id":"seed:54","t":1795305600000,"day":"2026-11-22","w":54,"rung":0,"out":"seed","box":2,"seen":1,"right":1,"dueIn":4,"fb":false},{"id":"seed:89","t":1795305600000,"day":"2026-11-22","w":89,"rung":0,"out":"seed","box":2,"seen":1,"right":1,"dueIn":4,"fb":false},{"id":"seed:295","t":1795305600000,"day":"2026-11-22","w":295,"rung":0,"out":"seed","box":2,"seen":1,"right":1,"dueIn":5,"fb":false},{"id":"seed:111","t":1795305600000,"day":"2026-11-22","w":111,"rung":0,"out":"seed","box":2,"seen":1,"right":1,"dueIn":2,"fb":false},{"id":"seed:103","t":1795305600000,"day":"2026-11-22","w":103,"rung":0,"out":"seed","box":2,"seen":1,"right":1,"dueIn":4,"fb":false},{"id":"seed:318","t":1795305600000,"day":"2026-11-22","w":318,"rung":0,"out":"seed","box":2,"seen":1,"right":1,"dueIn":1,"fb":false},{"id":"seed:117","t":1795305600000,"day":"2026-11-22","w":117,"rung":0,"out":"seed","box":2,"seen":1,"right":1,"dueIn":4,"fb":false},{"id":"seed:169","t":1795305600000,"day":"2026-11-22","w":169,"rung":0,"out":"seed","box":2,"seen":1,"right":1,"dueIn":5,"fb":false},{"id":"seed:127","t":1795305600000,"day":"2026-11-22","w":127,"rung":0,"out":"seed","box":2,"seen":1,"right":1,"dueIn":5,"fb":false},{"id":"seed:106","t":1795305600000,"day":"2026-11-22","w":106,"rung":0,"out":"seed","box":2,"seen":1,"right":1,"dueIn":5,"fb":false},{"id":"seed:254","t":1795305600000,"day":"2026-11-22","w":254,"rung":0,"out":"seed","box":1,"seen":2,"right":1,"dueIn":0,"fb":false},{"id":"seed:136","t":1795305600000,"day":"2026-11-22","w":136,"rung":0,"out":"seed","box":1,"seen":2,"right":1,"dueIn":0,"fb":false},{"id":"seed:458","t":1795305600000,"day":"2026-11-22","w":458,"rung":0,"out":"seed","box":2,"seen":1,"right":1,"dueIn":1,"fb":false},{"id":"seed:181","t":1795305600000,"day":"2026-11-22","w":181,"rung":0,"out":"seed","box":1,"seen":2,"right":1,"dueIn":0,"fb":false},{"id":"seed:96","t":1795305600000,"day":"2026-11-22","w":96,"rung":0,"out":"seed","box":2,"seen":1,"right":1,"dueIn":4,"fb":false},{"id":"seed:10","t":1795305600000,"day":"2026-11-22","w":10,"rung":0,"out":"seed","box":2,"seen":1,"right":1,"dueIn":1,"fb":false},{"id":"seed:57","t":1795305600000,"day":"2026-11-22","w":57,"rung":0,"out":"seed","box":2,"seen":1,"right":1,"dueIn":5,"fb":false},{"id":"seed:314","t":1795305600000,"day":"2026-11-22","w":314,"rung":0,"out":"seed","box":1,"seen":2,"right":1,"dueIn":0,"fb":false},{"id":"seed:86","t":1795305600000,"day":"2026-11-22","w":86,"rung":0,"out":"seed","box":0,"seen":1,"right":0,"dueIn":0,"fb":false},{"id":"seed:45","t":1795305600000,"day":"2026-11-22","w":45,"rung":0,"out":"seed","box":2,"seen":1,"right":1,"dueIn":1,"fb":false}];window.GV_BUILD="2026-11-27 20:00";</script>
+];window.GV_SEED=[{"id":"seed:3","t":1795305600000,"day":"2026-11-22","w":3,"rung":0,"out":"seed","box":2,"seen":1,"right":1,"dueIn":1,"fb":false},{"id":"seed:4","t":1795305600000,"day":"2026-11-22","w":4,"rung":0,"out":"seed","box":3,"seen":2,"right":2,"dueIn":6,"fb":false},{"id":"seed:6","t":1795305600000,"day":"2026-11-22","w":6,"rung":0,"out":"seed","box":2,"seen":1,"right":1,"dueIn":2,"fb":false},{"id":"seed:1","t":1795305600000,"day":"2026-11-22","w":1,"rung":0,"out":"seed","box":2,"seen":1,"right":1,"dueIn":5,"fb":false},{"id":"seed:20","t":1795305600000,"day":"2026-11-22","w":20,"rung":0,"out":"seed","box":2,"seen":1,"right":1,"dueIn":2,"fb":false},{"id":"seed:2","t":1795305600000,"day":"2026-11-22","w":2,"rung":0,"out":"seed","box":2,"seen":1,"right":1,"dueIn":3,"fb":false},{"id":"seed:7","t":1795305600000,"day":"2026-11-22","w":7,"rung":0,"out":"seed","box":2,"seen":3,"right":2,"dueIn":0,"fb":false},{"id":"seed:9","t":1795305600000,"day":"2026-11-22","w":9,"rung":0,"out":"seed","box":2,"seen":1,"right":1,"dueIn":3,"fb":false},{"id":"seed:23","t":1795305600000,"day":"2026-11-22","w":23,"rung":0,"out":"seed","box":2,"seen":1,"right":1,"dueIn":3,"fb":false},{"id":"seed:15","t":1795305600000,"day":"2026-11-22","w":15,"rung":0,"out":"seed","box":3,"seen":2,"right":2,"dueIn":5,"fb":false},{"id":"seed:19","t":1795305600000,"day":"2026-11-22","w":19,"rung":0,"out":"seed","box":2,"seen":1,"right":1,"dueIn":4,"fb":false},{"id":"seed:14","t":1795305600000,"day":"2026-11-22","w":14,"rung":0,"out":"seed","box":2,"seen":1,"right":1,"dueIn":0,"fb":false},{"id":"seed:18","t":1795305600000,"day":"2026-11-22","w":18,"rung":0,"out":"seed","box":2,"seen":1,"right":1,"dueIn":6,"fb":false},{"id":"seed:12","t":1795305600000,"day":"2026-11-22","w":12,"rung":0,"out":"seed","box":2,"seen":1,"right":1,"dueIn":4,"fb":false},{"id":"seed:32","t":1795305600000,"day":"2026-11-22","w":32,"rung":0,"out":"seed","box":2,"seen":1,"right":1,"dueIn":6,"fb":false},{"id":"seed:16","t":1795305600000,"day":"2026-11-22","w":16,"rung":0,"out":"seed","box":3,"seen":2,"right":2,"dueIn":3,"fb":false},{"id":"seed:27","t":1795305600000,"day":"2026-11-22","w":27,"rung":0,"out":"seed","box":2,"seen":1,"right":1,"dueIn":2,"fb":false},{"id":"seed:26","t":1795305600000,"day":"2026-11-22","w":26,"rung":0,"out":"seed","box":2,"seen":1,"right":1,"dueIn":4,"fb":false},{"id":"seed:43","t":1795305600000,"day":"2026-11-22","w":43,"rung":0,"out":"seed","box":2,"seen":1,"right":1,"dueIn":5,"fb":false},{"id":"seed:25","t":1795305600000,"day":"2026-11-22","w":25,"rung":0,"out":"seed","box":2,"seen":1,"right":1,"dueIn":6,"fb":false},{"id":"seed:40","t":1795305600000,"day":"2026-11-22","w":40,"rung":0,"out":"seed","box":2,"seen":1,"right":1,"dueIn":4,"fb":false},{"id":"seed:13","t":1795305600000,"day":"2026-11-22","w":13,"rung":0,"out":"seed","box":2,"seen":1,"right":1,"dueIn":2,"fb":false},{"id":"seed:37","t":1795305600000,"day":"2026-11-22","w":37,"rung":0,"out":"seed","box":2,"seen":1,"right":1,"dueIn":3,"fb":false},{"id":"seed:44","t":1795305600000,"day":"2026-11-22","w":44,"rung":0,"out":"seed","box":2,"seen":1,"right":1,"dueIn":3,"fb":false},{"id":"seed:34","t":1795305600000,"day":"2026-11-22","w":34,"rung":0,"out":"seed","box":1,"seen":3,"right":2,"dueIn":0,"fb":false},{"id":"seed:22","t":1795305600000,"day":"2026-11-22","w":22,"rung":0,"out":"seed","box":2,"seen":1,"right":1,"dueIn":5,"fb":false},{"id":"seed:49","t":1795305600000,"day":"2026-11-22","w":49,"rung":0,"out":"seed","box":2,"seen":1,"right":1,"dueIn":0,"fb":false},{"id":"seed:56","t":1795305600000,"day":"2026-11-22","w":56,"rung":0,"out":"seed","box":2,"seen":1,"right":1,"dueIn":0,"fb":false},{"id":"seed:29","t":1795305600000,"day":"2026-11-22","w":29,"rung":0,"out":"seed","box":2,"seen":1,"right":1,"dueIn":5,"fb":false},{"id":"seed:50","t":1795305600000,"day":"2026-11-22","w":50,"rung":0,"out":"seed","box":2,"seen":1,"right":1,"dueIn":5,"fb":false},{"id":"seed:28","t":1795305600000,"day":"2026-11-22","w":28,"rung":0,"out":"seed","box":2,"seen":1,"right":1,"dueIn":0,"fb":false},{"id":"seed:46","t":1795305600000,"day":"2026-11-22","w":46,"rung":0,"out":"seed","box":2,"seen":1,"right":1,"dueIn":6,"fb":false},{"id":"seed:52","t":1795305600000,"day":"2026-11-22","w":52,"rung":0,"out":"seed","box":2,"seen":1,"right":1,"dueIn":1,"fb":false},{"id":"seed:42","t":1795305600000,"day":"2026-11-22","w":42,"rung":0,"out":"seed","box":2,"seen":1,"right":1,"dueIn":0,"fb":false},{"id":"seed:62","t":1795305600000,"day":"2026-11-22","w":62,"rung":0,"out":"seed","box":2,"seen":1,"right":1,"dueIn":2,"fb":false},{"id":"seed:30","t":1795305600000,"day":"2026-11-22","w":30,"rung":0,"out":"seed","box":2,"seen":1,"right":1,"dueIn":3,"fb":false},{"id":"seed:70","t":1795305600000,"day":"2026-11-22","w":70,"rung":0,"out":"seed","box":3,"seen":2,"right":2,"dueIn":0,"fb":false},{"id":"seed:66","t":1795305600000,"day":"2026-11-22","w":66,"rung":0,"out":"seed","box":2,"seen":1,"right":1,"dueIn":1,"fb":false},{"id":"seed:74","t":1795305600000,"day":"2026-11-22","w":74,"rung":0,"out":"seed","box":2,"seen":1,"right":1,"dueIn":6,"fb":false},{"id":"seed:85","t":1795305600000,"day":"2026-11-22","w":85,"rung":0,"out":"seed","box":2,"seen":1,"right":1,"dueIn":5,"fb":false},{"id":"seed:130","t":1795305600000,"day":"2026-11-22","w":130,"rung":0,"out":"seed","box":2,"seen":1,"right":1,"dueIn":6,"fb":false},{"id":"seed:81","t":1795305600000,"day":"2026-11-22","w":81,"rung":0,"out":"seed","box":2,"seen":1,"right":1,"dueIn":6,"fb":false},{"id":"seed:100","t":1795305600000,"day":"2026-11-22","w":100,"rung":0,"out":"seed","box":3,"seen":2,"right":2,"dueIn":3,"fb":false},{"id":"seed:65","t":1795305600000,"day":"2026-11-22","w":65,"rung":0,"out":"seed","box":2,"seen":1,"right":1,"dueIn":3,"fb":false},{"id":"seed:139","t":1795305600000,"day":"2026-11-22","w":139,"rung":0,"out":"seed","box":2,"seen":1,"right":1,"dueIn":2,"fb":false},{"id":"seed:24","t":1795305600000,"day":"2026-11-22","w":24,"rung":0,"out":"seed","box":2,"seen":1,"right":1,"dueIn":1,"fb":false},{"id":"seed:21","t":1795305600000,"day":"2026-11-22","w":21,"rung":0,"out":"seed","box":2,"seen":1,"right":1,"dueIn":0,"fb":false},{"id":"seed:97","t":1795305600000,"day":"2026-11-22","w":97,"rung":0,"out":"seed","box":2,"seen":1,"right":1,"dueIn":2,"fb":false},{"id":"seed:5","t":1795305600000,"day":"2026-11-22","w":5,"rung":0,"out":"seed","box":2,"seen":1,"right":1,"dueIn":4,"fb":false},{"id":"seed:8","t":1795305600000,"day":"2026-11-22","w":8,"rung":0,"out":"seed","box":2,"seen":1,"right":1,"dueIn":5,"fb":false},{"id":"seed:126","t":1795305600000,"day":"2026-11-22","w":126,"rung":0,"out":"seed","box":1,"seen":2,"right":1,"dueIn":0,"fb":false},{"id":"seed:155","t":1795305600000,"day":"2026-11-22","w":155,"rung":0,"out":"seed","box":2,"seen":1,"right":1,"dueIn":5,"fb":false},{"id":"seed:124","t":1795305600000,"day":"2026-11-22","w":124,"rung":0,"out":"seed","box":2,"seen":1,"right":1,"dueIn":4,"fb":false},{"id":"seed:185","t":1795305600000,"day":"2026-11-22","w":185,"rung":0,"out":"seed","box":2,"seen":3,"right":2,"dueIn":1,"fb":false},{"id":"seed:75","t":1795305600000,"day":"2026-11-22","w":75,"rung":0,"out":"seed","box":2,"seen":1,"right":1,"dueIn":4,"fb":false},{"id":"seed:39","t":1795305600000,"day":"2026-11-22","w":39,"rung":0,"out":"seed","box":2,"seen":1,"right":1,"dueIn":6,"fb":false},{"id":"seed:120","t":1795305600000,"day":"2026-11-22","w":120,"rung":0,"out":"seed","box":2,"seen":1,"right":1,"dueIn":5,"fb":false},{"id":"seed:138","t":1795305600000,"day":"2026-11-22","w":138,"rung":0,"out":"seed","box":2,"seen":1,"right":1,"dueIn":4,"fb":false},{"id":"seed:147","t":1795305600000,"day":"2026-11-22","w":147,"rung":0,"out":"seed","box":2,"seen":1,"right":1,"dueIn":0,"fb":false},{"id":"seed:268","t":1795305600000,"day":"2026-11-22","w":268,"rung":0,"out":"seed","box":1,"seen":3,"right":2,"dueIn":0,"fb":false},{"id":"seed:300","t":1795305600000,"day":"2026-11-22","w":300,"rung":0,"out":"seed","box":2,"seen":1,"right":1,"dueIn":2,"fb":false},{"id":"seed:95","t":1795305600000,"day":"2026-11-22","w":95,"rung":0,"out":"seed","box":2,"seen":1,"right":1,"dueIn":6,"fb":false},{"id":"seed:54","t":1795305600000,"day":"2026-11-22","w":54,"rung":0,"out":"seed","box":2,"seen":1,"right":1,"dueIn":4,"fb":false},{"id":"seed:89","t":1795305600000,"day":"2026-11-22","w":89,"rung":0,"out":"seed","box":2,"seen":1,"right":1,"dueIn":4,"fb":false},{"id":"seed:295","t":1795305600000,"day":"2026-11-22","w":295,"rung":0,"out":"seed","box":2,"seen":1,"right":1,"dueIn":5,"fb":false},{"id":"seed:111","t":1795305600000,"day":"2026-11-22","w":111,"rung":0,"out":"seed","box":2,"seen":1,"right":1,"dueIn":2,"fb":false},{"id":"seed:103","t":1795305600000,"day":"2026-11-22","w":103,"rung":0,"out":"seed","box":2,"seen":1,"right":1,"dueIn":4,"fb":false},{"id":"seed:318","t":1795305600000,"day":"2026-11-22","w":318,"rung":0,"out":"seed","box":2,"seen":1,"right":1,"dueIn":1,"fb":false},{"id":"seed:117","t":1795305600000,"day":"2026-11-22","w":117,"rung":0,"out":"seed","box":2,"seen":1,"right":1,"dueIn":4,"fb":false},{"id":"seed:169","t":1795305600000,"day":"2026-11-22","w":169,"rung":0,"out":"seed","box":2,"seen":1,"right":1,"dueIn":5,"fb":false},{"id":"seed:127","t":1795305600000,"day":"2026-11-22","w":127,"rung":0,"out":"seed","box":2,"seen":1,"right":1,"dueIn":5,"fb":false},{"id":"seed:106","t":1795305600000,"day":"2026-11-22","w":106,"rung":0,"out":"seed","box":2,"seen":1,"right":1,"dueIn":5,"fb":false},{"id":"seed:254","t":1795305600000,"day":"2026-11-22","w":254,"rung":0,"out":"seed","box":1,"seen":2,"right":1,"dueIn":0,"fb":false},{"id":"seed:136","t":1795305600000,"day":"2026-11-22","w":136,"rung":0,"out":"seed","box":1,"seen":2,"right":1,"dueIn":0,"fb":false},{"id":"seed:458","t":1795305600000,"day":"2026-11-22","w":458,"rung":0,"out":"seed","box":2,"seen":1,"right":1,"dueIn":1,"fb":false},{"id":"seed:181","t":1795305600000,"day":"2026-11-22","w":181,"rung":0,"out":"seed","box":1,"seen":2,"right":1,"dueIn":0,"fb":false},{"id":"seed:96","t":1795305600000,"day":"2026-11-22","w":96,"rung":0,"out":"seed","box":2,"seen":1,"right":1,"dueIn":4,"fb":false},{"id":"seed:10","t":1795305600000,"day":"2026-11-22","w":10,"rung":0,"out":"seed","box":2,"seen":1,"right":1,"dueIn":1,"fb":false},{"id":"seed:57","t":1795305600000,"day":"2026-11-22","w":57,"rung":0,"out":"seed","box":2,"seen":1,"right":1,"dueIn":5,"fb":false},{"id":"seed:314","t":1795305600000,"day":"2026-11-22","w":314,"rung":0,"out":"seed","box":1,"seen":2,"right":1,"dueIn":0,"fb":false},{"id":"seed:86","t":1795305600000,"day":"2026-11-22","w":86,"rung":0,"out":"seed","box":0,"seen":1,"right":0,"dueIn":0,"fb":false},{"id":"seed:45","t":1795305600000,"day":"2026-11-22","w":45,"rung":0,"out":"seed","box":2,"seen":1,"right":1,"dueIn":1,"fb":false}];window.GV_BUILD="2026-12-22 05:06";</script>
 <script>(async function () {
   "use strict";
   const E = window.GreekEngine, S = window.GreekStorage, Sy = window.GreekSync;
@@ -13360,6 +13458,26 @@ table{width:100%;border-collapse:collapse;font-size:15px}td{padding:5px 4px;bord
   const nid = () => device() + ":" + Date.now().toString(36) + ":" + Math.random().toString(36).slice(2, 6) + (seq++);
 
   let state = E.replay(events);
+  // Long words: shrink the lemma until it fits on one line (min 26px). Called after each new word and on resize.
+  function fitLemma() {
+    const l = $("lemma"); if (!l || l.classList.contains("hidden")) return;
+    l.style.fontSize = "";
+    const w = l.clientWidth, sw = l.scrollWidth;
+    if (w > 0 && sw > w) {
+      const cur = parseFloat(getComputedStyle(l).fontSize);
+      l.style.fontSize = Math.max(26, Math.floor(cur * w / sw * 0.97)) + "px";
+    }
+  }
+  if (document.fonts && document.fonts.ready) document.fonts.ready.then(fitLemma);
+  window.addEventListener("resize", fitLemma); window.addEventListener("orientationchange", fitLemma);
+  // A "gloss" report made right after picking a wrong option means that option clashed with the right answer:
+  // never pair the two again (both directions), on this device.
+  function buildFlagNp() {
+    const m = new Set();
+    for (const f of flags) if (f.f === "gloss" && f.pick) { m.add(f.w + "|" + f.pick); m.add(f.pick + "|" + f.w); }
+    deck.flagNp = m;
+  }
+  buildFlagNp();
   let session = { recent: [], sinceNew: 99 };
   let sinceSync = 0, sure = true, cur = null, locked = false, advanceTimer = null, todayN = 0;
 
@@ -13392,7 +13510,7 @@ table{width:100%;border-collapse:collapse;font-size:15px}td{padding:5px 4px;bord
     const inCtx = nc.rung === 3;
     show("lemma", !inCtx); show("forms", !inCtx); show("phrase", inCtx);
     if (inCtx) { phraseHTML(card); $("ask").textContent = "What does the underlined word mean?"; }
-    else { $("lemma").textContent = card.lemma; $("forms").textContent = card.forms; $("ask").textContent = nc.rung === 4 ? "Do you remember it? Think, then reveal." : ""; }
+    else { $("lemma").textContent = card.lemma; fitLemma(); $("forms").textContent = card.forms; $("ask").textContent = nc.rung === 4 ? "Do you remember it? Think, then reveal." : ""; }
     const recall = nc.rung === 4;
     show("switchrow", !recall); show("opts", !recall); show("idk", !recall); show("reveal", recall);
     $("opts").textContent = "";
@@ -13413,6 +13531,8 @@ table{width:100%;border-collapse:collapse;font-size:15px}td{padding:5px 4px;bord
     if (cur.preview) return null;
     const ev = { id: nid(), d: device(), t: Date.now(), day: dayKey(Date.now()), w: cur.card.id, rung: cur.rung, out };
     if (pick) ev.pick = pick;
+    if ((out === "ws" || out === "wg" || out === "q") && cur.q) ev.o = cur.q.options.map((o) => o.id); // options shown, for diagnosing clashes
+    if (pick) cur.pickId = pick;
     events.push(ev);
     store.putEvents([ev]).catch(() => {});
     sinceSync++;
@@ -13497,7 +13617,10 @@ table{width:100%;border-collapse:collapse;font-size:15px}td{padding:5px 4px;bord
       show("sheet", false);
       if (f && f !== "cancel" && flagCard) {
         const fl = { id: nid(), d: device(), t: Date.now(), w: flagCard.id, f };
-        flags.push(fl); store.putFlags([fl]).catch(() => {});
+        if (cur && cur.card.id === flagCard.id) { // record what was on screen so the exact clash can be identified
+          fl.r = cur.rung; if (cur.q) fl.o = cur.q.options.map((o) => o.id); if (cur.pickId) fl.pick = cur.pickId;
+        }
+        flags.push(fl); buildFlagNp(); store.putFlags([fl]).catch(() => {});
         const b = document.querySelector("#fb .linkbtn"); if (b) { b.textContent = "Reported, thank you"; b.disabled = true; }
         renderStats();
       }
@@ -13640,7 +13763,7 @@ table{width:100%;border-collapse:collapse;font-size:15px}td{padding:5px 4px;bord
   $("resetBtn").addEventListener("click", async (e) => {
     if (!armed) { armed = true; e.target.textContent = "Tap again: erase progress on THIS device"; setTimeout(() => { armed = false; e.target.textContent = "Erase this device's progress"; }, 4000); return; }
     await store.clearAll(); cfg = { repo: "mpcox/greek-vocab", branch: "data", token: "", tokenExpires: "", device: guessDevice(), ownNames: [guessDevice()] }; await saveCfg();
-    events = E.mergeEvents(SEED, []); flags = []; state = E.replay(events); session = { recent: [], sinceNew: 99 }; todayN = 0;
+    events = E.mergeEvents(SEED, []); flags = []; buildFlagNp(); state = E.replay(events); session = { recent: [], sinceNew: 99 }; todayN = 0;
     armed = false; e.target.textContent = "Erase this device's progress"; renderStats(); next();
   });
 
@@ -13653,7 +13776,7 @@ table{width:100%;border-collapse:collapse;font-size:15px}td{padding:5px 4px;bord
   next();
   if ("serviceWorker" in navigator && /^https?:/.test(location.protocol)) navigator.serviceWorker.register("sw.js").catch(() => {});
   if (cfg.token) syncSoon();
-  window.__gv = { next, answer, get cur() { return cur; }, get state() { return state; }, deck };
+  window.__gv = { next, answer, fitLemma, lastEvent: () => events[events.length - 1], lastFlag: () => flags[flags.length - 1], get cur() { return cur; }, get state() { return state; }, deck };
 })();
 </script>
 </body>
